@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiffScope — Free Online Folder &amp; Text Compare Tool</title>
+  <meta name="description" content="Free browser-based Beyond Compare alternative. Compare folders, source code, and text files side-by-side with color-coded highlights. 100% local and private—no uploads." />
+  <meta name="keywords" content="folder compare online, text diff tool, side by side diff, beyond compare alternative, compare two folders, online file compare, code diff checker" />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="DiffScope" />
+  <link rel="canonical" href="https://mythinkwayvaish.github.io/diffscope/" />
+
+  <!-- Open Graph (Clean previews when shared on WhatsApp, LinkedIn, X) -->
+  <meta property="og:title" content="DiffScope — Free Online Folder & Text Compare" />
+  <meta property="og:description" content="Compare folders and text files side-by-side right in your browser. Free, fast, and private—files never leave your device." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mythinkwayvaish.github.io/diffscope/" />
+
+  <!-- Structured Data for Google Search -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "DiffScope",
+    "url": "https://mythinkwayvaish.github.io/diffscope/",
+    "description": "Free browser-based folder and side-by-side text comparison tool. Runs locally in your browser with no file uploads.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: #eef2ff;
+      --add-bg: #dcfce7;
+      --add-text: #166534;
+      --add-char: #86efac;
+      --del-bg: #fee2e2;
+      --del-text: #991b1b;
+      --del-char: #fca5a5;
+      --mod-bg: #fef3c7;
+      --mod-text: #92400e;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --add-bg: rgba(22, 163, 74, 0.18);
+      --add-text: #86efac;
+      --add-char: rgba(34, 197, 94, 0.45);
+      --del-bg: rgba(220, 38, 38, 0.18);
+      --del-text: #fca5a5;
+      --del-char: rgba(239, 68, 68, 0.45);
+      --mod-bg: rgba(217, 119, 6, 0.18);
+      --mod-text: #fcd34d;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .nav-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: block;
+      margin-top: -2px;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--add-bg);
+      color: var(--add-text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #0ea5e9 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      font-size: 0.96rem;
+      opacity: 0.92;
+      max-width: 560px;
+      margin-bottom: 18px;
+    }
+    .hero-steps {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-step {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .hero-visual svg {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.28));
+    }
+
+    /* Mode Tabs */
+    .mode-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-2); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; }
+
+    /* Cards & Panels */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .card-body { padding: 18px; }
+
+    /* Dual Input Grid */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.18s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .drop-zone svg { margin-bottom: 8px; }
+    .drop-zone h3 { font-size: 1rem; margin-bottom: 4px; }
+    .drop-zone p { font-size: 0.83rem; color: var(--muted); margin-bottom: 12px; }
+    .drop-meta {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
+    textarea.code-input {
+      width: 100%;
+      height: 220px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    textarea.code-input:focus { border-color: var(--accent); }
+
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .pane-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    label.toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .search-input {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      min-width: 190px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    /* Stats & Legend */
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-add { background: var(--add-bg); color: var(--add-text); }
+    .badge-del { background: var(--del-bg); color: var(--del-text); }
+    .badge-mod { background: var(--mod-bg); color: var(--mod-text); }
+    .badge-same { background: var(--surface-2); color: var(--muted); }
+
+    /* Diff Table */
+    .diff-scroll {
+      overflow-x: auto;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+    table.diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      table-layout: fixed;
+    }
+    table.diff-table th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 10px;
+      text-align: left;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--muted);
+      z-index: 2;
+    }
+    table.diff-table td {
+      padding: 3px 8px;
+      vertical-align: top;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-bottom: 1px solid var(--border);
+    }
+    td.ln {
+      width: 46px;
+      text-align: right;
+      color: var(--muted);
+      user-select: none;
+      background: var(--surface-2);
+      border-right: 1px solid var(--border);
+    }
+    td.code-cell { width: calc(50% - 46px); }
+    td.mid-sep { border-left: 2px solid var(--border); }
+    tr.row-add td.code-r, tr.row-add td.ln-r { background: var(--add-bg); color: var(--add-text); }
+    tr.row-del td.code-l, tr.row-del td.ln-l { background: var(--del-bg); color: var(--del-text); }
+    tr.row-mod td.code-l, tr.row-mod td.ln-l { background: var(--del-bg); color: var(--del-text); }
+    tr.row-mod td.code-r, tr.row-mod td.ln-r { background: var(--add-bg); color: var(--add-text); }
+    .char-del { background: var(--del-char); border-radius: 3px; padding: 0 1px; }
+    .char-add { background: var(--add-char); border-radius: 3px; padding: 0 1px; }
+
+    /* Folder Table */
+    table.folder-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.folder-table th, table.folder-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    table.folder-table th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    table.folder-table tr:hover { background: var(--surface-2); }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--muted);
+    }
+    .empty-state h4 { color: var(--text); font-size: 1.05rem; margin: 10px 0 4px; }
+    .empty-state p { font-size: 0.88rem; margin-bottom: 14px; }
+
+    /* SEO & FAQ Section */
+    .info-section {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .info-card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .info-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+
+    /* Common Uses & FAQ */
+    .section-block {
+      margin-top: 28px;
+    }
+    .section-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .uses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .use-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .use-card h3 {
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .use-card p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+    details.faq-item summary {
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.faq-item summary::after {
+      content: '+';
+      font-size: 1.2rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    details.faq-item[open] summary::after {
+      content: '−';
+    }
+    details.faq-item p {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 28px 16px 36px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding: 22px; }
+      .dual-grid { grid-template-columns: 1fr; }
+      .hero-visual svg { max-width: 300px; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can I compare two folders online without uploading files?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. DiffScope runs completely inside your browser using JavaScript and the Web Crypto API to compare file sizes and SHA-256 hashes locally, so your files never leave your computer."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is DiffScope a free alternative to Beyond Compare?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. DiffScope is free to use in any modern web browser with no installation, account, or subscription required for side-by-side text and folder comparisons."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What file types can I compare?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can compare any plain-text files including Python scripts, JSON configs, XML, HTML, CSS, JavaScript, CSV, SQL, log files, and Markdown, as well as full folder structures."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I ignore whitespace or hide unchanged lines?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In Text / File Compare mode, check 'Ignore whitespace' to trim leading and trailing spaces, or check 'Hide identical lines' to focus only on added, removed, and modified lines."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="url(#logoGrad)"/>
+          <rect x="6" y="9" width="10" height="18" rx="2.5" fill="white" fill-opacity="0.92"/>
+          <rect x="20" y="9" width="10" height="18" rx="2.5" fill="white" fill-opacity="0.55"/>
+          <rect x="8" y="13" width="6" height="2" rx="1" fill="#ef4444"/>
+          <rect x="22" y="13" width="6" height="2" rx="1" fill="#16a34a"/>
+          <rect x="8" y="18" width="6" height="2" rx="1" fill="#94a3b8"/>
+          <rect x="22" y="18" width="6" height="2" rx="1" fill="#94a3b8"/>
+          <path d="M15.5 23H20.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#4f46e5"/>
+              <stop offset="1" stop-color="#0ea5e9"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <span class="brand-title">DiffScope</span>
+          <span class="brand-sub">Visual Folder &amp; Text Compare</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <span class="privacy-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          100% Local &amp; Private
+        </span>
+        <button class="btn btn-sm" id="themeToggle" title="Toggle Dark/Light Mode">🌙 Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Visual Banner -->
+    <section class="hero">
+      <div>
+        <h1>Compare Folders &amp; Files Side-by-Side in Seconds</h1>
+        <p>Spot every added, removed, or edited line with color-coded highlights. Your files never leave your device—everything runs safely right inside your browser.</p>
+        <div class="hero-steps">
+          <span class="hero-step">1. Pick or paste Left &amp; Right</span>
+          <span class="hero-step">2. Spot color-coded diffs</span>
+          <span class="hero-step">3. Export or copy changes</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <svg viewBox="0 0 420 230" fill="none">
+          <rect x="14" y="14" width="392" height="202" rx="18" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+          <circle cx="36" cy="34" r="5" fill="#fca5a5"/>
+          <circle cx="52" cy="34" r="5" fill="#fde047"/>
+          <circle cx="68" cy="34" r="5" fill="#86efac"/>
+          <rect x="90" y="29" width="110" height="10" rx="5" fill="rgba(255,255,255,0.28)"/>
+          <rect x="28" y="54" width="170" height="146" rx="10" fill="#ffffff" fill-opacity="0.96"/>
+          <rect x="42" y="68" width="60" height="8" rx="4" fill="#cbd5e1"/>
+          <rect x="42" y="88" width="136" height="14" rx="4" fill="#f1f5f9"/>
+          <rect x="42" y="110" width="136" height="14" rx="4" fill="#fee2e2"/>
+          <rect x="48" y="114" width="84" height="6" rx="3" fill="#ef4444"/>
+          <rect x="42" y="132" width="136" height="14" rx="4" fill="#f1f5f9"/>
+          <rect x="42" y="154" width="136" height="14" rx="4" fill="#fef3c7"/>
+          <rect x="48" y="158" width="96" height="6" rx="3" fill="#f59e0b"/>
+          <rect x="42" y="176" width="108" height="10" rx="4" fill="#e2e8f0"/>
+          <rect x="222" y="54" width="170" height="146" rx="10" fill="#ffffff" fill-opacity="0.96"/>
+          <rect x="236" y="68" width="60" height="8" rx="4" fill="#cbd5e1"/>
+          <rect x="236" y="88" width="136" height="14" rx="4" fill="#f1f5f9"/>
+          <rect x="236" y="110" width="136" height="14" rx="4" fill="#dcfce7"/>
+          <rect x="242" y="114" width="104" height="6" rx="3" fill="#22c55e"/>
+          <rect x="236" y="132" width="136" height="14" rx="4" fill="#f1f5f9"/>
+          <rect x="236" y="154" width="136" height="14" rx="4" fill="#dcfce7"/>
+          <rect x="242" y="158" width="112" height="6" rx="3" fill="#16a34a"/>
+          <rect x="236" y="176" width="108" height="10" rx="4" fill="#e2e8f0"/>
+          <circle cx="210" cy="127" r="20" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/>
+          <path d="M202 123h16M214 119l4 4-4 4M218 131h-16M206 127l-4 4 4 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Mode Switcher & Quick Actions -->
+    <div class="mode-bar">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tabText" role="tab" aria-selected="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Text / File Compare
+        </button>
+        <button class="tab-btn" id="tabFolder" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Folder Compare
+        </button>
+      </div>
+
+      <div class="toolbar-group">
+        <button class="btn" id="btnDemo">✨ Load Sample</button>
+        <button class="btn" id="btnSwap">⇄ Swap Sides</button>
+        <button class="btn" id="btnClear">Clear</button>
+      </div>
+    </div>
+
+    <!-- ================= TEXT / FILE MODE ================= -->
+    <section id="panelText">
+      <div class="dual-grid">
+        <div class="card">
+          <div class="card-body">
+            <div class="pane-head">
+              <span class="pane-label">
+                <span class="badge badge-del">LEFT</span>
+                <span id="leftFileLabel">Original Text</span>
+              </span>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                📂 Open File
+                <input type="file" id="leftFileInput" class="hidden" />
+              </label>
+            </div>
+            <textarea id="leftText" class="code-input" placeholder="Paste your original text or code here, or click 'Open File'..."></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <div class="pane-head">
+              <span class="pane-label">
+                <span class="badge badge-add">RIGHT</span>
+                <span id="rightFileLabel">Modified Text</span>
+              </span>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                📂 Open File
+                <input type="file" id="rightFileInput" class="hidden" />
+              </label>
+            </div>
+            <textarea id="rightText" class="code-input" placeholder="Paste your updated text or code here, or click 'Open File'..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-primary" id="btnCompare">Compare Now</button>
+            <label class="toggle"><input type="checkbox" id="chkLive" checked /> Live compare</label>
+            <label class="toggle"><input type="checkbox" id="chkIgnoreWs" /> Ignore whitespace</label>
+            <label class="toggle"><input type="checkbox" id="chkOnlyDiff" /> Hide identical lines</label>
+          </div>
+          <div class="toolbar-group">
+            <div class="stats-bar" id="diffStats">
+              <span class="badge badge-add">+0 Added</span>
+              <span class="badge badge-del">-0 Removed</span>
+              <span class="badge badge-mod">~0 Modified</span>
+            </div>
+            <button class="btn btn-sm" id="btnExportHtml">⬇ Export Report</button>
+          </div>
+        </div>
+
+        <div id="textEmptyState" class="empty-state">
+          <svg width="88" height="72" viewBox="0 0 88 72" fill="none" aria-hidden="true">
+            <rect x="6" y="10" width="32" height="50" rx="6" fill="#eef2ff" stroke="#818cf8" stroke-width="2"/>
+            <rect x="50" y="10" width="32" height="50" rx="6" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+            <path d="M14 24h16M14 33h12M14 42h14" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M58 24h16M58 33h14M58 42h10" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="44" cy="36" r="10" fill="#4f46e5"/>
+            <path d="M40 36h8M45 33l3 3-3 3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h4>Ready to compare</h4>
+          <p>Paste text into both boxes above, open two files, or click <strong>Load Sample</strong> to see it in action.</p>
+          <button class="btn btn-primary" onclick="loadSample()">Try Sample Diff</button>
+        </div>
+
+        <div id="diffContainer" class="diff-scroll hidden">
+          <table class="diff-table">
+            <thead>
+              <tr>
+                <th style="width:46px;">#</th>
+                <th style="width:calc(50% - 46px);">Left (Original)</th>
+                <th style="width:46px;" class="mid-sep">#</th>
+                <th style="width:calc(50% - 46px);">Right (Modified)</th>
+              </tr>
+            </thead>
+            <tbody id="diffBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FOLDER MODE ================= -->
+    <section id="panelFolder" class="hidden">
+      <div class="dual-grid">
+        <div class="drop-zone" id="leftDropZone" onclick="document.getElementById('leftFolderInput').click()">
+          <svg width="56" height="46" viewBox="0 0 56 46" fill="none" aria-hidden="true">
+            <path d="M4 10a4 4 0 0 1 4-4h12l4 5h24a4 4 0 0 1 4 4v23a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V10z" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+            <path d="M28 20v12M23 27l5 5 5-5" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Select Left Folder</h3>
+          <p>Click to choose your original/source folder</p>
+          <span class="btn btn-sm">Choose Left Folder</span>
+          <div class="drop-meta" id="leftFolderMeta">No folder selected</div>
+          <input type="file" id="leftFolderInput" webkitdirectory multiple class="hidden" />
+        </div>
+
+        <div class="drop-zone" id="rightDropZone" onclick="document.getElementById('rightFolderInput').click()">
+          <svg width="56" height="46" viewBox="0 0 56 46" fill="none" aria-hidden="true">
+            <path d="M4 10a4 4 0 0 1 4-4h12l4 5h24a4 4 0 0 1 4 4v23a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V10z" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+            <path d="M28 20v12M23 27l5 5 5-5" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Select Right Folder</h3>
+          <p>Click to choose your updated/target folder</p>
+          <span class="btn btn-sm">Choose Right Folder</span>
+          <div class="drop-meta" id="rightFolderMeta">No folder selected</div>
+          <input type="file" id="rightFolderInput" webkitdirectory multiple class="hidden" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input type="search" id="folderSearch" class="search-input" placeholder="Search file path..." />
+            <select id="folderFilter" class="search-input" style="min-width:150px;">
+              <option value="all">Show All Files</option>
+              <option value="diff">Differences Only</option>
+              <option value="modified">Modified</option>
+              <option value="left_only">Left Only</option>
+              <option value="right_only">Right Only</option>
+              <option value="identical">Identical</option>
+            </select>
+          </div>
+          <div class="stats-bar" id="folderStats"></div>
+        </div>
+
+        <div id="folderEmptyState" class="empty-state">
+          <svg width="88" height="64" viewBox="0 0 88 64" fill="none" aria-hidden="true">
+            <rect x="8" y="14" width="32" height="36" rx="6" fill="#eef2ff" stroke="#818cf8" stroke-width="2"/>
+            <rect x="48" y="14" width="32" height="36" rx="6" fill="#ecfdf5" stroke="#34d399" stroke-width="2"/>
+            <circle cx="44" cy="32" r="9" fill="#4f46e5"/>
+            <path d="M40 32h8M44 28v8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <h4>Pick two folders to compare</h4>
+          <p>We compare file sizes and SHA-256 hashes right in your browser. Click any modified file to view its side-by-side diff.</p>
+        </div>
+
+        <div id="folderResultsWrap" class="hidden" style="overflow-x:auto;">
+          <table class="folder-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Relative File Path</th>
+                <th>Left Size</th>
+                <th>Right Size</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="folderBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Info & SEO Content Section -->
+    <section class="info-section" aria-label="About DiffScope">
+      <article class="info-card">
+        <h2>Why use DiffScope?</h2>
+        <p>DiffScope is a free, privacy-first online alternative to Beyond Compare. Compare two folders, inspect source code changes, or check configuration files side-by-side with inline character-level highlights—no installation required.</p>
+      </article>
+      <article class="info-card">
+        <h2>Are my files uploaded?</h2>
+        <p>No. All file reading, SHA-256 folder hashing, and text diffing run locally inside your web browser using JavaScript and the Web Crypto API. Your code and documents never leave your computer.</p>
+      </article>
+      <article class="info-card">
+        <h2>Export &amp; Share Results</h2>
+        <p>Need to send a summary to your team? Click <strong>Export Report</strong> in Text / File Compare mode to download a clean, standalone HTML comparison report you can open anywhere.</p>
+      </article>
+    </section>
+
+    <!-- Common Uses Section -->
+    <section class="section-block" aria-label="Common Uses">
+      <h2 class="section-heading">Common Uses</h2>
+      <div class="uses-grid">
+        <article class="use-card">
+          <h3>Compare JSON &amp; Config Files</h3>
+          <p>Quickly spot changed keys, API URLs, environment variables, or missing settings across dev, QA, and production config files.</p>
+        </article>
+        <article class="use-card">
+          <h3>Compare Python &amp; Code Scripts</h3>
+          <p>Review edits between two versions of Python, JavaScript, HTML, CSS, or SQL files with inline character-level highlights.</p>
+        </article>
+        <article class="use-card">
+          <h3>Check Folder Backups</h3>
+          <p>Select an original folder and a backup folder to see which files are identical, modified, missing, or newly added using SHA-256 hashing.</p>
+        </article>
+        <article class="use-card">
+          <h3>Review Logs &amp; Text Drafts</h3>
+          <p>Paste two log outputs, SQL queries, or document drafts side-by-side and hide identical lines to isolate differences immediately.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section-block" aria-label="Frequently Asked Questions">
+      <h2 class="section-heading">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Can I compare two folders online without uploading files?</summary>
+          <p>Yes. DiffScope runs completely inside your browser using JavaScript and the Web Crypto API to compare file sizes and SHA-256 hashes locally, so your files never leave your computer.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is DiffScope a free alternative to Beyond Compare?</summary>
+          <p>Yes. DiffScope is free to use in any modern web browser with no installation, account, or subscription required for side-by-side text and folder comparisons.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What file types can I compare?</summary>
+          <p>You can compare any plain-text files including Python scripts, JSON configs, XML, HTML, CSS, JavaScript, CSV, SQL, log files, and Markdown, as well as full folder structures.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I ignore whitespace or hide unchanged lines?</summary>
+          <p>In <strong>Text / File Compare</strong> mode, check <strong>Ignore whitespace</strong> to trim leading and trailing spaces, or check <strong>Hide identical lines</strong> to focus only on added, removed, and modified lines.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <strong>DiffScope</strong> — Free Online Folder &amp; Text Compare Tool. Runs locally in your browser with no file uploads.
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      leftFiles: new Map(),
+      rightFiles: new Map(),
+      folderResults: [],
+      lastDiffRows: [],
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === null || bytes === undefined) return '—';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    $('themeToggle').addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      $('themeToggle').textContent = isDark ? '🌙 Dark Mode' : '☀️ Light Mode';
+    });
+
+    function switchTab(mode) {
+      const isText = mode === 'text';
+      $('tabText').classList.toggle('active', isText);
+      $('tabFolder').classList.toggle('active', !isText);
+      $('panelText').classList.toggle('hidden', !isText);
+      $('panelFolder').classList.toggle('hidden', isText);
+    }
+    $('tabText').addEventListener('click', () => switchTab('text'));
+    $('tabFolder').addEventListener('click', () => switchTab('folder'));
+
+    function computeLCS(a, b) {
+      const m = a.length, n = b.length;
+      if (m * n > 2500000) return simpleLineDiff(a, b);
+      const dp = Array.from({ length: m + 1 }, () => new Uint32Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      const ops = [];
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (a[i] === b[j]) {
+          ops.push({ type: 'eq', l: a[i], r: b[j], li: i + 1, ri: j + 1 });
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          ops.push({ type: 'del', l: a[i], r: '', li: i + 1, ri: null });
+          i++;
+        } else {
+          ops.push({ type: 'add', l: '', r: b[j], li: null, ri: j + 1 });
+          j++;
+        }
+      }
+      while (i < m) { ops.push({ type: 'del', l: a[i], r: '', li: i + 1, ri: null }); i++; }
+      while (j < n) { ops.push({ type: 'add', l: '', r: b[j], li: null, ri: j + 1 }); j++; }
+      return pairModifications(ops);
+    }
+
+    function simpleLineDiff(a, b) {
+      const max = Math.max(a.length, b.length);
+      const rows = [];
+      for (let i = 0; i < max; i++) {
+        const l = i < a.length ? a[i] : null;
+        const r = i < b.length ? b[i] : null;
+        if (l === r) rows.push({ type: 'eq', l, r, li: i + 1, ri: i + 1 });
+        else if (l !== null && r !== null) rows.push({ type: 'mod', l, r, li: i + 1, ri: i + 1 });
+        else if (l !== null) rows.push({ type: 'del', l, r: '', li: i + 1, ri: null });
+        else rows.push({ type: 'add', l: '', r, li: null, ri: i + 1 });
+      }
+      return rows;
+    }
+
+    function pairModifications(ops) {
+      const out = [];
+      for (let i = 0; i < ops.length; i++) {
+        if (ops[i].type === 'del' && i + 1 < ops.length && ops[i + 1].type === 'add') {
+          out.push({ type: 'mod', l: ops[i].l, r: ops[i + 1].r, li: ops[i].li, ri: ops[i + 1].ri });
+          i++;
+        } else {
+          out.push(ops[i]);
+        }
+      }
+      return out;
+    }
+
+    function highlightChars(left, right) {
+      const a = [...left], b = [...right];
+      if (a.length * b.length > 90000) return { lh: escapeHtml(left), rh: escapeHtml(right) };
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      let i = 0, j = 0, lh = '', rh = '';
+      while (i < m && j < n) {
+        if (a[i] === b[j]) {
+          lh += escapeHtml(a[i]);
+          rh += escapeHtml(b[j]);
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          lh += `<span class="char-del">${escapeHtml(a[i])}</span>`;
+          i++;
+        } else {
+          rh += `<span class="char-add">${escapeHtml(b[j])}</span>`;
+          j++;
+        }
+      }
+      while (i < m) lh += `<span class="char-del">${escapeHtml(a[i++])}</span>`;
+      while (j < n) rh += `<span class="char-add">${escapeHtml(b[j++])}</span>`;
+      return { lh, rh };
+    }
+
+    function renderTextDiff() {
+      const rawL = $('leftText').value;
+      const rawR = $('rightText').value;
+
+      if (!rawL && !rawR) {
+        $('textEmptyState').classList.remove('hidden');
+        $('diffContainer').classList.add('hidden');
+        $('diffStats').innerHTML = `
+          <span class="badge badge-add">+0 Added</span>
+          <span class="badge badge-del">-0 Removed</span>
+          <span class="badge badge-mod">~0 Modified</span>`;
+        state.lastDiffRows = [];
+        return;
+      }
+
+      const ignoreWs = $('chkIgnoreWs').checked;
+      const hideSame = $('chkOnlyDiff').checked;
+      const splitLines = (txt) => txt.replace(/
+/g, '
+').split('
+');
+      let linesL = splitLines(rawL);
+      let linesR = splitLines(rawR);
+      if (ignoreWs) {
+        linesL = linesL.map((l) => l.trim());
+        linesR = linesR.map((r) => r.trim());
+      }
+
+      const rows = computeLCS(linesL, linesR);
+      state.lastDiffRows = rows;
+
+      let adds = 0, dels = 0, mods = 0;
+      const html = [];
+      for (const row of rows) {
+        if (row.type === 'add') adds++;
+        if (row.type === 'del') dels++;
+        if (row.type === 'mod') mods++;
+        if (hideSame && row.type === 'eq') continue;
+
+        let lHtml = escapeHtml(row.l);
+        let rHtml = escapeHtml(row.r);
+        if (row.type === 'mod') {
+          const ch = highlightChars(row.l, row.r);
+          lHtml = ch.lh;
+          rHtml = ch.rh;
+        }
+
+        html.push(`
+          <tr class="row-${row.type}">
+            <td class="ln ln-l">${row.li ?? ''}</td>
+            <td class="code-cell code-l">${lHtml}</td>
+            <td class="ln ln-r mid-sep">${row.ri ?? ''}</td>
+            <td class="code-cell code-r">${rHtml}</td>
+          </tr>
+        `);
+      }
+
+      $('diffStats').innerHTML = `
+        <span class="badge badge-add">+${adds} Added</span>
+        <span class="badge badge-del">-${dels} Removed</span>
+        <span class="badge badge-mod">~${mods} Modified</span>`;
+
+      $('textEmptyState').classList.add('hidden');
+      $('diffContainer').classList.remove('hidden');
+      $('diffBody').innerHTML = html.length
+        ? html.join('')
+        : `<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted);">🎉 Both inputs are identical!</td></tr>`;
+    }
+
+    window.loadSample = function () {
+      switchTab('text');
+      $('leftFileLabel').textContent = 'app_v1.py';
+      $('rightFileLabel').textContent = 'app_v2.py';
+      $('leftText').value = `def greet(name):
+    print("Hello " + name)
+    timeout = 30
+    return True
+
+# Old logging
+log_level = "INFO"
+max_retries = 3`;
+      $('rightText').value = `def greet(name, role="user"):
+    print(f"Welcome {name} ({role})")
+    timeout = 60
+    return True
+
+# Structured logging
+log_level = "DEBUG"
+max_retries = 5
+notify_admin = True`;
+      renderTextDiff();
+      showToast('Sample diff loaded!');
+    };
+
+    $('btnDemo').addEventListener('click', loadSample);
+    $('btnCompare').addEventListener('click', renderTextDiff);
+    $('chkIgnoreWs').addEventListener('change', renderTextDiff);
+    $('chkOnlyDiff').addEventListener('change', renderTextDiff);
+
+    ['leftText', 'rightText'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        if ($('chkLive').checked) renderTextDiff();
+      });
+    });
+
+    $('btnSwap').addEventListener('click', () => {
+      const tmp = $('leftText').value;
+      $('leftText').value = $('rightText').value;
+      $('rightText').value = tmp;
+      const tmpL = $('leftFileLabel').textContent;
+      $('leftFileLabel').textContent = $('rightFileLabel').textContent;
+      $('rightFileLabel').textContent = tmpL;
+      renderTextDiff();
+      showToast('Swapped Left and Right sides');
+    });
+
+    $('btnClear').addEventListener('click', () => {
+      $('leftText').value = '';
+      $('rightText').value = '';
+      $('leftFileLabel').textContent = 'Original Text';
+      $('rightFileLabel').textContent = 'Modified Text';
+      renderTextDiff();
+    });
+
+    function bindFileInput(inputId, targetId, labelId) {
+      $(inputId).addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        $(targetId).value = await file.text();
+        $(labelId).textContent = file.name;
+        renderTextDiff();
+        showToast(`Loaded ${file.name}`);
+      });
+    }
+    bindFileInput('leftFileInput', 'leftText', 'leftFileLabel');
+    bindFileInput('rightFileInput', 'rightText', 'rightFileLabel');
+
+    $('btnExportHtml').addEventListener('click', () => {
+      if (!state.lastDiffRows.length) {
+        showToast('Run a comparison first to export.');
+        return;
+      }
+      const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>DiffScope Report</title>
+        <style>body{font-family:monospace;margin:20px}table{width:100%;border-collapse:collapse}
+        td,th{border:1px solid #ddd;padding:4px 8px;vertical-align:top;white-space:pre-wrap}
+        .row-add .code-r{background:#dcfce7}.row-del .code-l{background:#fee2e2}
+        .row-mod .code-l{background:#fee2e2}.row-mod .code-r{background:#dcfce7}</style></head>
+        <body><h2>DiffScope Comparison Report</h2><table><thead><tr><th>#</th><th>Left</th><th>#</th><th>Right</th></tr></thead>
+        <tbody>${$('diffBody').innerHTML}</tbody></table></body></html>`;
+      const blob = new Blob([doc], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'diffscope-report.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Exported diffscope-report.html');
+    });
+
+    async function sha256(file) {
+      const buf = await file.arrayBuffer();
+      const hash = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function readFolderInput(fileList) {
+      const map = new Map();
+      for (const file of fileList) {
+        const rel = file.webkitRelativePath ? file.webkitRelativePath.split('/').slice(1).join('/') : file.name;
+        map.set(rel, file);
+      }
+      return map;
+    }
+
+    $('leftFolderInput').addEventListener('change', (e) => {
+      state.leftFiles = readFolderInput(e.target.files);
+      $('leftFolderMeta').textContent = `✓ ${state.leftFiles.size} file(s) loaded`;
+      if (state.rightFiles.size) runFolderCompare();
+    });
+
+    $('rightFolderInput').addEventListener('change', (e) => {
+      state.rightFiles = readFolderInput(e.target.files);
+      $('rightFolderMeta').textContent = `✓ ${state.rightFiles.size} file(s) loaded`;
+      if (state.leftFiles.size) runFolderCompare();
+    });
+
+    async function runFolderCompare() {
+      const keys = Array.from(new Set([...state.leftFiles.keys(), ...state.rightFiles.keys()])).sort();
+      const results = [];
+      for (const rel of keys) {
+        const lf = state.leftFiles.get(rel);
+        const rf = state.rightFiles.get(rel);
+        if (lf && !rf) results.push({ rel, status: 'left_only', lf, rf: null });
+        else if (!lf && rf) results.push({ rel, status: 'right_only', lf: null, rf });
+        else {
+          let status = 'identical';
+          if (lf.size !== rf.size) status = 'modified';
+          else if ((await sha256(lf)) !== (await sha256(rf))) status = 'modified';
+          results.push({ rel, status, lf, rf });
+        }
+      }
+      state.folderResults = results;
+      renderFolderResults();
+      showToast(`Compared ${results.length} files`);
+    }
+
+    function renderFolderResults() {
+      const filter = $('folderFilter').value;
+      const q = $('folderSearch').value.trim().toLowerCase();
+
+      const counts = { identical: 0, modified: 0, left_only: 0, right_only: 0 };
+      state.folderResults.forEach((r) => counts[r.status]++);
+
+      $('folderStats').innerHTML = `
+        <span class="badge badge-mod">${counts.modified} Modified</span>
+        <span class="badge badge-del">${counts.left_only} Left Only</span>
+        <span class="badge badge-add">${counts.right_only} Right Only</span>
+        <span class="badge badge-same">${counts.identical} Same</span>`;
+
+      const filtered = state.folderResults.filter((r) => {
+        if (q && !r.rel.toLowerCase().includes(q)) return false;
+        if (filter === 'diff') return r.status !== 'identical';
+        if (filter !== 'all' && r.status !== filter) return false;
+        return true;
+      });
+
+      const badgeMap = {
+        identical: '<span class="badge badge-same">Identical</span>',
+        modified: '<span class="badge badge-mod">Modified</span>',
+        left_only: '<span class="badge badge-del">Left Only</span>',
+        right_only: '<span class="badge badge-add">Right Only</span>',
+      };
+
+      $('folderEmptyState').classList.add('hidden');
+      $('folderResultsWrap').classList.remove('hidden');
+
+      $('folderBody').innerHTML = filtered.map((r) => `
+        <tr>
+          <td>${badgeMap[r.status]}</td>
+          <td style="font-family:var(--mono);font-size:0.82rem;">${escapeHtml(r.rel)}</td>
+          <td>${r.lf ? formatBytes(r.lf.size) : '—'}</td>
+          <td>${r.rf ? formatBytes(r.rf.size) : '—'}</td>
+          <td>
+            ${r.status === 'modified' ? `<button class="btn btn-sm btn-primary" onclick="openFolderDiff('${escapeHtml(r.rel)}')">View Diff</button>` : '—'}
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">No files match the current filter.</td></tr>`;
+    }
+
+    window.openFolderDiff = async function (rel) {
+      const entry = state.folderResults.find((r) => r.rel === rel);
+      if (!entry || !entry.lf || !entry.rf) return;
+      $('leftText').value = await entry.lf.text();
+      $('rightText').value = await entry.rf.text();
+      $('leftFileLabel').textContent = `Left: ${rel}`;
+      $('rightFileLabel').textContent = `Right: ${rel}`;
+      switchTab('text');
+      renderTextDiff();
+      window.scrollTo({ top: 320, behavior: 'smooth' });
+    };
+
+    $('folderFilter').addEventListener('change', renderFolderResults);
+    $('folderSearch').addEventListener('input', renderFolderResults);
+  </script>
+</body>
+</html>

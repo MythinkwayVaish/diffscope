@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mythinkwayvaish.github.io/diffscope/sitemap.xml
